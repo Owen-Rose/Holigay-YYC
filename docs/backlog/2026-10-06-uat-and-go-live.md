@@ -12,6 +12,10 @@ vendor-side UAT feedback, triaged 2026-10-31) reached prod in BL-17 on 2026-11-0
 BL-19–BL-23 in BL-24 (2026-11-21), spec 012 on 2026-11-22; only the optional BL-25–BL-27
 remain.
 
+**Status 2026-12-25:** Phase 7 added after a status review — a dependency security update, the
+organizers' editable email wording, and a full security review. Record:
+`docs/handoffs/2026-12-25-organizer-notes-and-next-work.md`.
+
 Decisions this list is built on (Owen, 2026-10-06):
 
 - **Go-live stack is Vercel + hosted Supabase.** Spec 008 (self-hosting) is a
@@ -192,6 +196,8 @@ as it merges.
       organizers and brings back their wording; the PR lands once settled. Auth emails (confirm,
       invite, reset) are dashboard templates on each project, changed by hand if wanted.
       Owner: joint · Shape: copy, then PR · Blocked by: organizer feedback.
+      **Update (2026-12-25):** to be absorbed by BL-29 — once organizers can edit the wording
+      themselves, the draft becomes the starting text rather than a PR of its own. Tick with BL-29.
 - [x] **BL-18** `[P]` (added 2026-11-03; seen in spec 011's training walkthrough, row D2; closed 2026-11-04 with no change) — Vendor
       invites carry organizer copy. The Supabase "Invite user" template (spec 009
       `contracts/email-templates.md` §1, the same on dev and prod) says "An admin has invited you to
@@ -265,6 +271,34 @@ Source: the 2026-11-21 status review. Plan, triage and per-task steps:
 
 ---
 
+## Phase 7 — Security and organizer email wording (December 2026)
+
+Source: the 2026-12-25 status review, the organizers' notes document and the security mail in
+the maintainer's inbox. Record and decisions:
+`docs/handoffs/2026-12-25-organizer-notes-and-next-work.md`. One session per item, on Owen's go.
+
+- [ ] **BL-28** — Dependency security update. `npm audit` on 2026-12-25: 29 advisories, 11 in
+      production dependencies; `next` 16.0.7 → the audit's fix (16.5.3), `zod`, `resend`, then
+      `npm audit fix` for the rest without major bumps. Gate, training-site check, promotion with
+      the event-week smoke. Also turn on Dependabot alerts for this repository (they are off).
+      Owner: agent; Owen for the promotion and the GitHub setting · Shape: PR + promotion ·
+      Blocked by: nothing.
+- [ ] **BL-29** — Organizer-editable email wording: organizers edit the text of each app email,
+      one shared set for all events; look and style stay in code (Owen, 2026-12-25). Brainstorm →
+      Speckit spec (next free number) → plan → tasks. Absorbs UAT2-6 and the three open email
+      notes (first-name greeting, reference number, "What Happens Next" wording).
+      Owner: agent; Owen for decisions and dev/prod · Shape: Speckit spec · Blocked by: nothing
+      for the design; implementation after BL-30's audit phase.
+- [ ] **BL-30** — Full security review. Phase 1: a read-only audit of the whole application
+      ending in a ranked findings list. Phase 2: fixes, each as its own spec or item. Known
+      inputs: ROADMAP Tier 3, the Supabase advisor warning on `users_with_roles`, the hardening
+      plan's "Noticed while planning" list. Decide first where findings are kept — this
+      repository is public.
+      Owner: agent; Owen for hosted-project reads and decisions · Shape: audit, then specs ·
+      Blocked by: BL-28 (audit the patched tree).
+
+---
+
 ## Deferred — listed, not prioritized
 
 Not needed for UAT or go-live on the current stack.
@@ -272,6 +306,11 @@ Not needed for UAT or go-live on the current stack.
 - **Spec 008 self-hosted infrastructure**, T002–T027 (26 open tasks), plus the eight
   findings in `specs/008-self-hosted-infrastructure/review-2026-09-19.md` (BL-01) to fix
   in the spec before any task starts. Post-launch.
+- **Application timeline** (organizers' notes, read 2026-12-25) — progress steps a vendor can
+  see: received → reviewed → accepted / waitlisted / declined → vendor confirms or withdraws
+  (with a deadline) → awaiting payment (with a deadline) → payment received → a countdown to
+  the day. Adds application statuses and emails, so it needs its own brainstorm and spec once
+  the organizers confirm they want it. BL-29's email set should be built so new emails slot in.
 - **CRM for vendor email** (Owen, 2026-10-31) — wait until the organizers say what they want to
   do with it. Tiers, cheapest first: an in-app log of every email sent per application;
   organizer-edited templates plus "email all approved vendors for this event"; a third-party
