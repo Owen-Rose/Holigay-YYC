@@ -146,6 +146,29 @@ function ExclamationIcon({ className }: { className?: string }) {
 }
 
 // =============================================================================
+// Users Request
+// =============================================================================
+
+type UsersOutcome = { users: UserWithRole[]; error: null } | { users: null; error: string };
+
+// The request alone, with no component state, so the first load (from an effect) and
+// a retry (from an event handler) share it.
+async function requestUsers(): Promise<UsersOutcome> {
+  try {
+    const result = await getUsers();
+
+    if (!result.success) {
+      return { users: null, error: result.error || 'Failed to fetch team members' };
+    }
+
+    return { users: result.data || [], error: null };
+  } catch (err) {
+    console.error('Fetch team error:', err);
+    return { users: null, error: 'An unexpected error occurred' };
+  }
+}
+
+// =============================================================================
 // Main Page
 // =============================================================================
 
@@ -155,30 +178,34 @@ export default function TeamPage() {
   const [error, setError] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState<string | null>(null);
 
+  // Put a finished request on screen: the list, or the error with the list left as is
+  const applyOutcome = useCallback((outcome: UsersOutcome) => {
+    if (outcome.error !== null) {
+      setError(outcome.error);
+    } else {
+      setUsers(outcome.users);
+    }
+    setIsLoading(false);
+  }, []);
+
+  // Retry and refresh: back to the loading state first, then the request
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     setError(null);
+    applyOutcome(await requestUsers());
+  }, [applyOutcome]);
 
-    try {
-      const result = await getUsers();
-
-      if (!result.success) {
-        setError(result.error || 'Failed to fetch team members');
-        return;
-      }
-
-      setUsers(result.data || []);
-    } catch (err) {
-      setError('An unexpected error occurred');
-      console.error('Fetch team error:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
+  // Fetch users on mount. State starts as loading with no error, so the first load
+  // needs no reset; the outcome is applied from the request's callback.
   useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+    let cancelled = false;
+    requestUsers().then((outcome) => {
+      if (!cancelled) applyOutcome(outcome);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applyOutcome]);
 
   // Resend behaves exactly like the invite form for that address (FR-024)
   async function handleResend(email: string) {
