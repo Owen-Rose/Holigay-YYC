@@ -34,10 +34,13 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   // Check if user is admin for showing admin nav link
   const isAdmin = role === 'admin';
 
-  // Close sidebar when route changes (mobile)
-  useEffect(() => {
+  // Close sidebar when route changes (mobile). Adjusted during render rather than in
+  // an effect, so the closed sidebar is part of the same render as the new route.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setIsSidebarOpen(false);
-  }, [pathname]);
+  }
 
   // Close sidebar when pressing Escape
   useEffect(() => {

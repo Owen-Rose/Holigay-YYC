@@ -132,10 +132,13 @@ export function ApplicationsFilter({ className, events }: ApplicationsFilterProp
   // Debounced Search
   // ---------------------------------------------------------------------------
 
-  useEffect(() => {
-    // Sync local state with URL when URL changes externally
+  // Sync local state with URL when URL changes externally. Adjusted during render
+  // rather than in an effect, so the input never shows a stale value for a frame.
+  const [syncedSearch, setSyncedSearch] = useState(currentSearch);
+  if (currentSearch !== syncedSearch) {
+    setSyncedSearch(currentSearch);
     setSearchValue(currentSearch);
-  }, [currentSearch]);
+  }
 
   useEffect(() => {
     // Debounce search input updates
