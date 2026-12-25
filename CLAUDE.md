@@ -32,6 +32,7 @@ Full architectural documentation (request flow, authorization layers, data model
 
 ### Tech Stack
 - **Framework**: Next.js 16 with App Router, React 19, TypeScript
+  - Version-matched Next.js docs ship with the package in `node_modules/next/dist/docs/` — read the relevant page there before using a Next.js API or config key, since the installed version may be newer than what you know. (`next dev`'s generated `AGENTS.md` is turned off in `next.config.ts`.)
 - **Database**: Supabase (PostgreSQL) with Row Level Security
 - **Auth**: Supabase Auth (email/password) with cookie-based sessions
 - **Forms**: React Hook Form + Zod validation
