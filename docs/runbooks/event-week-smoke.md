@@ -416,3 +416,18 @@ Observed while building this runbook (2026-09-18). Re-check if the schema or CLI
   bucket objects, admin + organizer only. Since `016`, 3.3 should also delete `application_notes`
   before the application (it cascades, but the explicit step gives the count). Record: 012 quickstart
   row P2. *(Fixed in 012-T013: 3.3 step 2a.)*
+- **2026-12-25, production (backlog BL-28).** `main` fast-forwarded `4027ce7..3bfb00a` (Next.js 16.5.3 and
+  the other dependency updates, no migration; Vercel Production deployment `8852645575` success).
+  `npm run smoke` 5/5 before the push, after the deploy and after cleanup (`questionnaire-invariant`
+  vacuous each time); ten routes answered with the same status and redirect before and after.
+  Click-through signed out, smoke identity on a Gmail `+smoke-2026-12-25` alias: draft event with a blank
+  deadline, default questions plus one optional `file_upload`, published; submitted with a 4.0 MB PDF;
+  review page showed every answer and Link 1 as `https://…`; the file opened from a signed URL; a note
+  saved, was still there after a reload and was carried in the Approved mail. Both mails from
+  `noreply@holigayeventsyyc.ca`. Timer about 3 min. The signed-out half ran on the deployment's own
+  `*.vercel.app` address, not `vendors.holigayeventsyyc.ca`: the browser profile held the admin session on
+  the real domain, and the deployment address serves the same build with separate cookies. Cleanup: the
+  object through the dashboard, then 3.3 in one SQL Editor run (3 answers, 0 attachments, 1
+  `application_notes`, 1 application, 1 vendor, 1 event); prod back to 0 events / 0 vendors / 0 real
+  bucket objects, 2 accounts. **Keep the test file under about 4.5 MB:** Vercel refuses a larger upload
+  (BL-31).

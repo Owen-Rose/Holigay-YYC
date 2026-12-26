@@ -277,12 +277,20 @@ Source: the 2026-12-25 status review, the organizers' notes document and the sec
 the maintainer's inbox. Record and decisions:
 `docs/handoffs/2026-12-25-organizer-notes-and-next-work.md`. One session per item, on Owen's go.
 
-- [ ] **BL-28** — Dependency security update. `npm audit` on 2026-12-25: 29 advisories, 11 in
+- [ ] **BL-28** (PRs #91, #92 merged 2026-12-25; `main` `4027ce7..3bfb00a` 2026-12-25; **left: Dependabot
+      alerts**) — Dependency security update. `npm audit` on 2026-12-25: 29 advisories, 11 in
       production dependencies; `next` 16.0.7 → the audit's fix (16.5.3), `zod`, `resend`, then
       `npm audit fix` for the rest without major bumps. Gate, training-site check, promotion with
       the event-week smoke. Also turn on Dependabot alerts for this repository (they are off).
       Owner: agent; Owen for the promotion and the GitHub setting · Shape: PR + promotion ·
       Blocked by: nothing.
+      **Record (2026-12-25).** `next` and `eslint-config-next` 16.5.3, `zod` 4.6.7, `resend` 6.51.2,
+      dev tooling by `npm audit fix`. Audit 29 → 2, production dependencies 11 → 0; the two left are
+      the Supabase CLI and its `tar`, held (BL-32). The newer React hooks lint rule flagged five
+      effects, fixed in code (both dashboard layouts, the applications filter, the admin and team
+      pages). #92 turns off the `AGENTS.md` that `next dev` writes since 16.3. Training: ten routes
+      answer as before, smoke 5/5, full click-through, test data removed. Production: the 2026-12-25
+      entry in `docs/runbooks/event-week-smoke.md`. Found on the way: BL-31.
 - [ ] **BL-29** — Organizer-editable email wording: organizers edit the text of each app email,
       one shared set for all events; look and style stay in code (Owen, 2026-12-25). Brainstorm →
       Speckit spec (next free number) → plan → tasks. Absorbs UAT2-6 and the three open email
@@ -296,6 +304,26 @@ the maintainer's inbox. Record and decisions:
       repository is public.
       Owner: agent; Owen for hosted-project reads and decisions · Shape: audit, then specs ·
       Blocked by: BL-28 (audit the patched tree).
+- [ ] **BL-31** — Uploads over about 4.5 MB fail on Vercel. The apply form accepts 10 MB and
+      `next.config.ts` allows 11 MB, but Vercel refuses a larger request body before the app sees it
+      (`413 FUNCTION_PAYLOAD_TOO_LARGE`). Measured on training 2026-12-25: a 4.2 MB body passes and a
+      5.2 MB one is refused, on the build before BL-28 and the one after; BL-11's check passed because
+      its file was 4.0 MB. The form then stays on "Submitting…" with no message (the missing
+      try/catch in the 2026-11-21 plan's "Noticed while planning" list), so fix both together.
+      Decide: upload from the browser straight to Supabase Storage (keeps 10 MB), or lower the limit
+      to 4 MB and say so on the form. Off Vercel, Next itself keeps only the first 10 MB of a body
+      behind the middleware (`experimental.proxyClientMaxBodySize`), which matters to spec 008.
+      Owner: Owen (decision), agent (PR) · Shape: PR · Blocked by: nothing.
+- [ ] **BL-32** — Supabase CLI 2.65.6 → a version without the `tar` advisory (2.122.1 on 2026-12-25).
+      Dev-only, never deployed; held out of BL-28 (Owen, 2026-12-25) because it changes the local
+      stack. Move the exact pin in `package.json` and `setup-cli` in `.github/workflows/ci.yml`
+      together, check the `supabase start -x` service names, and run the security suite on the new
+      stack.
+      Owner: agent · Shape: PR · Blocked by: nothing.
+- [ ] **BL-33** — Rename `src/middleware.ts` to `proxy.ts`. Next 16 deprecates the old name and prints a
+      notice on every build. Not only a rename: `proxy` runs on the Node.js runtime, not edge, so
+      check the route protection and the invite-only 404 on a preview.
+      Owner: agent · Shape: PR · Blocked by: nothing.
 
 ---
 
